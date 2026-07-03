@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth OS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070f; --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.08);
+    --border:rgba(148,163,255,.16); --border-glow:rgba(94,234,212,.35);
+    --text:#e8ecf8; --dim:#8b93b8; --cyan:#22d3ee; --violet:#a78bfa;
+    --green:#34d399; --amber:#fbbf24; --red:#fb7185; --pink:#f0abfc;
+    --grad:linear-gradient(135deg,#22d3ee,#a78bfa);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.55 Inter,-apple-system,sans-serif;min-height:100vh}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;background:
+    radial-gradient(600px 400px at 15% -5%,rgba(34,211,238,.13),transparent),
+    radial-gradient(700px 500px at 90% 10%,rgba(167,139,250,.12),transparent),
+    radial-gradient(500px 500px at 50% 110%,rgba(52,211,153,.07),transparent)}
+  .wrap{max-width:1150px;margin:0 auto;padding:18px 16px 60px}
+  h1,h2,h3,.brand{font-family:'Space Grotesk',Inter,sans-serif}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .brand{font-size:21px;font-weight:700;letter-spacing:.3px}
+  .brand em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .live{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  nav{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+  nav button{background:var(--glass);border:1px solid var(--border);color:var(--dim);padding:9px 16px;border-radius:12px;cursor:pointer;font-size:13.5px;font-weight:500;font-family:Inter;transition:all .18s;backdrop-filter:blur(8px)}
+  nav button:hover{color:var(--text);border-color:var(--border-glow)}
+  nav button.active{color:#04121a;background:var(--grad);border-color:transparent;font-weight:600;box-shadow:0 0 18px rgba(34,211,238,.35)}
+  .card{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-bottom:12px;backdrop-filter:blur(10px);transition:border-color .18s}
+  .card:hover{border-color:var(--border-glow)}
+  .card.posted{opacity:.4}
+  .chead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .cid{font-weight:600;font-size:13px;font-family:'Space Grotesk'}
+  .badge{font-size:10.5px;padding:2.5px 9px;border-radius:20px;border:1px solid var(--border);color:var(--dim);letter-spacing:.02em}
+  .badge.P1{color:var(--amber);border-color:rgba(251,191,36,.45)}
+  .badge.P2{color:var(--green);border-color:rgba(52,211,153,.45)}
+  .badge.P3{color:var(--cyan);border-color:rgba(34,211,238,.45)}
+  .badge.P4{color:var(--violet);border-color:rgba(167,139,250,.45)}
+  .badge.P5{color:var(--pink);border-color:rgba(240,171,252,.45)}
+  .badge.pers{color:var(--red);border-color:rgba(251,113,133,.45)}
+  .badge.acct{color:var(--dim)}
+  .ptext{white-space:pre-wrap;font-size:14px;margin-bottom:10px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:10px 0 4px}
+  .btn{background:var(--glass2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:11px;font-size:13px;cursor:pointer;font-family:Inter;font-weight:500;transition:all .15s}
+  .btn:hover{border-color:var(--border-glow)}
+  .btn.primary{background:var(--grad);border:none;color:#04121a;font-weight:600}
+  .btn.green{background:linear-gradient(135deg,#34d399,#22d3ee);border:none;color:#04260f;font-weight:600}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:wait}
+  select,input,textarea{background:rgba(5,10,25,.6);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:11px;font-size:13.5px;font-family:Inter;width:100%}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--border-glow)}
+  details summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border)}
+  th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .empty{color:var(--dim);padding:36px;text-align:center}
+  .hero{margin:4px 0 14px}
+  .hero h1{font-size:26px;font-weight:700}
+  .hero .sub{color:var(--dim);font-size:13.5px;margin-top:2px}
+  .goalcard{background:linear-gradient(135deg,rgba(34,211,238,.09),rgba(167,139,250,.09));border:1px solid var(--border);border-radius:16px;padding:14px 18px;margin-bottom:16px;backdrop-filter:blur(10px)}
+  .goalcard .ns{font-size:13.5px;margin-bottom:8px}
+  .goalbar{height:9px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin:7px 0 4px}
+  .goalbar i{display:block;height:100%;background:var(--grad);border-radius:6px;box-shadow:0 0 10px rgba(34,211,238,.5)}
+  .goalmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);flex-wrap:wrap;gap:6px}
+  .action-card{position:relative;background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:16px 18px 16px 62px;margin-bottom:12px;backdrop-filter:blur(10px)}
+  .action-card .num{position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:10px;background:var(--grad);color:#04121a;font-weight:700;font-family:'Space Grotesk';display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 14px rgba(34,211,238,.4)}
+  .action-card h3{font-size:15px;margin-bottom:2px}
+  .action-card .why{color:var(--dim);font-size:12.5px;margin-bottom:10px}
+  .minibar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+  .chip{font-size:12px;color:var(--dim);background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:5px 13px}
+  .chip b{color:var(--text)}
+  .chip.low{border-color:rgba(251,113,133,.5)}
+  .chip.low b{color:var(--red)}
+  .navgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:18px}
+  .navtile{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:all .18s}
+  .navtile:hover{border-color:var(--border-glow);transform:translateY(-1px)}
+  .navtile .t{font-family:'Space Grotesk';font-weight:600;font-size:14px}
+  .navtile .d{color:var(--dim);font-size:11.5px;margin-top:2px}
+  .filters{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+  .fchip{background:var(--glass);border:1px solid var(--border);color:var(--dim);border-radius:20px;padding:6px 14px;font-size:12.5px;cursor:pointer}
+  .fchip.on{color:#04121a;background:var(--grad);border-color:transparent;font-weight:600}
+  #login{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;align-items:center;justify-content:center}
+  #login::before{content:'';position:absolute;inset:0;background:radial-gradient(500px 400px at 50% 30%,rgba(34,211,238,.14),transparent),radial-gradient(500px 400px at 60% 70%,rgba(167,139,250,.12),transparent)}
+  #login .box{position:relative;background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:34px;width:350px;display:flex;flex-direction:column;gap:11px;backdrop-filter:blur(14px);box-shadow:0 0 60px rgba(34,211,238,.08)}
+  .modal{position:fixed;inset:0;background:rgba(2,4,12,.75);z-index:45;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal .box{background:#0a0f1f;border:1px solid var(--border);border-radius:20px;padding:26px;width:460px;max-width:94vw;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  #tp{position:fixed;inset:0;background:#000;z-index:50;display:none;flex-direction:column}
+  #tpText{flex:1;overflow:hidden;padding:38vh 8vw;font-size:48px;line-height:1.6;font-weight:600;color:#fff;white-space:pre-wrap;font-family:'Space Grotesk'}
+  #tp.mirror #tpText{transform:scaleX(-1)}
+  #tpBar{display:flex;gap:10px;align-items:center;padding:12px;background:#0a0a0a;border-top:1px solid #222;flex-wrap:wrap}
+  #tpBar input[type=range]{flex:1;min-width:120px;width:auto}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0a0f1f;border:1px solid var(--border-glow);padding:11px 20px;border-radius:13px;display:none;z-index:70;max-width:90vw;box-shadow:0 0 24px rgba(34,211,238,.2)}
+  /* voice orb */
+  #orbFab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;z-index:39;background:radial-gradient(circle at 32% 30%,#7ff5ff,#22d3ee 42%,#a78bfa 78%,#4c1d95);box-shadow:0 0 24px rgba(34,211,238,.55);animation:breathe 3.2s ease-in-out infinite}
+  @keyframes breathe{50%{transform:scale(1.07);box-shadow:0 0 38px rgba(167,139,250,.65)}}
+  .orb{width:78px;height:78px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 30%,#7ff5ff,#22d3ee 42%,#a78bfa 78%,#4c1d95);box-shadow:0 0 26px rgba(34,211,238,.5);animation:breathe 3.2s ease-in-out infinite}
+  .orb.listening{animation:orbListen .9s ease-in-out infinite;box-shadow:0 0 46px rgba(52,211,153,.85)}
+  @keyframes orbListen{50%{transform:scale(1.18)}}
+  .orb.thinking{animation:orbSpin 1.1s linear infinite}
+  @keyframes orbSpin{to{filter:hue-rotate(360deg)}}
+  .orb.speaking{animation:orbTalk .5s ease-in-out infinite}
+  @keyframes orbTalk{50%{transform:scale(1.09)}}
+  #vaModal .box{width:540px;height:84vh;max-height:84vh;display:flex;flex-direction:column}
+  #vaMsgs{flex:1;overflow:auto;padding:4px 2px}
+  .vamsg{max-width:86%;padding:9px 13px;border-radius:14px;margin-bottom:8px;font-size:13.5px;white-space:pre-wrap}
+  .vamsg.user{background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.3);margin-left:auto}
+  .vamsg.assistant{background:var(--glass2);border:1px solid var(--border)}
+  .varow{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .vaorbrow{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px}
+  #orbHint{font-size:11.5px;color:var(--dim)}
+  #vaImgPreview{display:none;max-height:70px;border-radius:10px;margin-top:8px;align-self:flex-start}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <div class="brand" style="font-size:24px">Growth<em>OS</em></div>
+    <div style="color:var(--dim);font-size:13px;margin-bottom:6px">Your content engine. Sign in.</div>
+    <input id="liEmail" type="email" placeholder="Email" autocomplete="username">
+    <input id="liPw" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn primary" style="padding:11px" onclick="doLogin()">Enter →</button>
+    <div id="liErr" style="color:var(--red);font-size:12px"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand">Growth<em>OS</em></div>
+      <div class="live"><span class="dot"></span> live · <span id="upd">—</span></div>
+    </div>
+    <button class="btn ghost" onclick="openSettings()">⚙️</button>
+  </div>
+
+  <nav id="mainnav">
+    <button class="active" data-tab="today" onclick="tab('today')">⚡ Today</button>
+    <button data-tab="posts" onclick="tab('posts')">Posts</button>
+    <button data-tab="reels" onclick="tab('reels')">Reels</button>
+    <button data-tab="competitors" onclick="tab('competitors')">🔍 Competitors</button>
+    <button data-tab="log" onclick="tab('log')">Log</button>
+    <button data-tab="insights" onclick="tab('insights')">Insights</button>
+  </nav>
+
+  <div id="view"><div class="empty">Loading…</div></div>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal" id="settings">
+  <div class="box">
+    <h2 style="font-size:17px">⚙️ Settings</h2>
+    <div class="sec">OpenAI API key — powers ✨ generate, 🧠 coach, 🎙️ voice orb and 🌐 translations (~pennies with gpt-4o-mini). Saved securely to your account: paste once, works on phone + desktop.</div>
+    <input id="oaiKey" type="password" placeholder="sk-...">
+    <button class="btn" onclick="saveKey()">Save key to my account</button>
+    <div class="sec">Change password</div>
+    <input id="newPw" type="password" placeholder="New password (min 8 chars)">
+    <button class="btn" onclick="changePw()">Update password</button>
+    <button class="btn" style="color:var(--red)" onclick="signOut()">Sign out</button>
+    <button class="btn ghost" onclick="closeModal('settings')">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="goalsModal">
+  <div class="box">
+    <h2 style="font-size:17px">🎯 Goals</h2>
+    <div style="color:var(--dim);font-size:12px">Everything the AI writes and recommends is steered by what you put here.</div>
+    <div class="sec">North star (what are we building toward?)</div>
+    <textarea id="gNorth" rows="3"></textarea>
+    <div class="sec">Money goal ($/month)</div>
+    <input id="gGoal" type="number" placeholder="e.g. 5000">
+    <div class="sec">Current ($/month right now)</div>
+    <input id="gNow" type="number" placeholder="e.g. 850">
+    <div class="sec">Deadline (optional)</div>
+    <input id="gDeadline" type="date">
+    <div class="sec">Focus notes (rules for the AI)</div>
+    <textarea id="gFocus" rows="3"></textarea>
+    <button class="btn primary" onclick="saveGoals()">Save goals</button>
+    <button class="btn ghost" onclick="closeModal('goalsModal')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="coachModal">
+  <div class="box">
+    <h2 style="font-size:17px">🧠 AI Growth Plan</h2>
+    <div id="coachOut" class="ptext" style="max-height:55vh;overflow:auto;color:var(--text)">Analyzing your data…</div>
+    <button class="btn primary" id="coachSave" onclick="saveCoach()" style="display:none">💾 Save to Insights</button>
+    <button class="btn ghost" onclick="closeModal('coachModal')">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="compModal">
+  <div class="box">
+    <h2 style="font-size:17px">Add competitor</h2>
+    <input id="cmName" placeholder="Name (e.g. Discover Puerto Rico)">
+    <input id="cmHandle" placeholder="Handle (@...)">
+    <select id="cmPlatform"><option>instagram</option><option>facebook</option><option>tiktok</option><option>youtube</option></select>
+    <input id="cmUrl" placeholder="Profile URL">
+    <select id="cmNiche">
+      <option value="pr-discovery">PR discovery (feeds Spotlight)</option>
+      <option value="ai-business">AI / business (feeds Day1)</option>
+      <option value="personal-brand">Personal brand</option>
+    </select>
+    <textarea id="cmNotes" rows="2" placeholder="Why watch them?"></textarea>
+    <button class="btn primary" onclick="addCompetitor()">Add</button>
+    <button class="btn ghost" onclick="closeModal('compModal')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="ccModal">
+  <div class="box">
+    <h2 style="font-size:17px">Log winning content</h2>
+    <div style="color:var(--dim);font-size:12px">Found something of theirs that popped off? Log it — the AI models new scripts on it.</div>
+    <input id="ccUrl" placeholder="Link to the post/reel">
+    <select id="ccFormat"><option>reel</option><option>post</option><option>carousel</option></select>
+    <input id="ccHook" placeholder="Their hook (first line / first 3 seconds)">
+    <textarea id="ccSummary" rows="3" placeholder="What happens in it? (structure, beats, CTA)"></textarea>
+    <div style="display:flex;gap:8px">
+      <input id="ccViews" type="number" placeholder="Views">
+      <input id="ccLikes" type="number" placeholder="Likes">
+      <input id="ccComments" type="number" placeholder="Comments">
+    </div>
+    <textarea id="ccWhy" rows="2" placeholder="Why did it win? (your read — optional, AI fills gaps)"></textarea>
+    <button class="btn primary" onclick="addCompContent()">Save</button>
+    <button class="btn ghost" onclick="closeModal('ccModal')">Cancel</button>
+  </div>
+</div>
+
+<button id="orbFab" onclick="openVA()" title="Talk to your coach"></button>
+
+<div class="modal" id="vaModal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="font-size:17px">🎙️ Coach</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" id="vaSpeakBtn" onclick="vaToggleSpeak()">🔊 voice on</button>
+        <button class="btn ghost" onclick="speechSynthesis.cancel();closeModal('vaModal')">✕</button>
+      </div>
+    </div>
+    <div id="vaMsgs"></div>
+    <img id="vaImgPreview">
+    <div class="varow">
+      <label class="btn" style="cursor:pointer">📷<input type="file" accept="image/*" capture="environment" style="display:none" onchange="vaPhoto(event)"></label>
+      <input id="vaText" placeholder="…or type here" onkeydown="if(event.key==='Enter')vaType()">
+      <button class="btn primary" onclick="vaType()">➤</button>
+    </div>
+    <div class="vaorbrow">
+      <button class="orb" id="orb" onclick="orbTap()"></button>
+      <span id="orbHint">tap to talk</span>
+    </div>
+  </div>
+</div>
+
+<div id="tp">
+  <div id="tpText"></div>
+  <div id="tpBar">
+    <button class="btn" onclick="tpPlay()">▶ / ⏸ (space)</button>
+    <label style="color:#888;font-size:12px">Speed</label>
+    <input type="range" id="tpSpeed" min="10" max="120" value="45">
+    <button class="btn" onclick="document.getElementById('tp').classList.toggle('mirror')">🪞 Mirror</button>
+    <button class="btn" onclick="tpClose()">✕ (esc)</button>
+  </div>
+</div>
+
+<script>
+const SUPA_URL='https://cxkhtqledpbinocdntdl.supabase.co';
+const SUPA_KEY='sb_publishable_fEfZkoqtrNJa11JtxEyS8Q_Ru5N1u-t';
+const db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+
+const PILLARS={P1:'Engagement',P2:'Spotlight Discovery',P3:'Spotlight Biz',P4:'Day1 / AI',P5:'Personal'};
+const ROUTING={P1:['FB personal'],P2:['FB personal','FB Spotlight','IG spotlightpromopr'],P3:['FB personal','FB Spotlight','IG spotlightpromopr'],P4:['FB personal','FB Day1','IG marquevision'],P5:['FB personal','IG marquevision']};
+const VOICE="Colby's voice: direct, high-energy, short sentences, talks to ONE person, sparing ✅🔥🚀, never corporate. Signature: 'Day 1 or one day.' Brands: spotlightpuertorico.com (discover PR businesses — visitors/locals + PR business owners) and skool.com/day1 (AI + business community, 5-Day Traction Challenge, $17/mo, free trial).";
+const BROLL_IDS="B-roll shot IDs: BR-A1 beach, BR-A2 Old San Juan, BR-A3 El Yunque, BR-A4 sunset, BR-A5 driving POV, BR-B1 food close-ups, BR-B2 storefronts, BR-B3 owner behind counter, BR-B4 busy/empty contrast, BR-B5 payment moment, BR-C1 site homepage screen-rec, BR-C2 site search screen-rec, BR-C3 Skool feed, BR-C4 AI generating, BR-C5 phone over-shoulder, BR-D1 typing, BR-D2 desk pan, BR-D3 coffee+notebook, BR-D4 walking w/ phone, BR-D5 whiteboard, BR-E1 teleprompter head, BR-E2 walking selfie.";
+
+let ITEMS=[],LOG=[],INSIGHTS=[],COMPS=[],CCONT=[],GOALS={},TAB='today',FILTER='all';
+let OAI='';
+const getKey=()=>OAI||localStorage.getItem('oai_key')||'';
+let tpRun=false,tpRAF=null,tpPos=0,tpLast=0,curComp=null,lastCoach='';
+const $=s=>document.querySelector(s);
+const esc=t=>(t||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',ms);}
+function closeModal(id){$('#'+id).style.display='none';}
+
+async function doLogin(){
+  const {error}=await db.auth.signInWithPassword({email:$('#liEmail').value.trim(),password:$('#liPw').value});
+  if(error){$('#liErr').textContent=error.message;return;}
+  $('#login').style.display='none';load();
+}
+async function signOut(){await db.auth.signOut();location.reload();}
+async function changePw(){
+  const p=$('#newPw').value;
+  if(p.length<8)return toast('Password needs 8+ characters');
+  const {error}=await db.auth.updateUser({password:p});
+  toast(error?'⚠ '+error.message:'Password updated ✔');
+}
+db.auth.getSession().then(({data})=>{if(data.session){$('#login').style.display='none';load();}});
+$('#liPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+async function load(){
+  const [a,b,c,d,e,g,k]=await Promise.all([
+    db.from('content_items').select('*').order('code'),
+    db.from('post_log').select('*').order('created_at',{ascending:false}).limit(300),
+    db.from('insights').select('*').order('created_at',{ascending:false}),
+    db.from('competitors').select('*').order('created_at'),
+    db.from('competitor_content').select('*').order('created_at',{ascending:false}),
+    db.from('goals').select('*').eq('id',1).maybeSingle(),
+    db.from('app_settings').select('*').eq('id',1).maybeSingle(),
+  ]);
+  if(a.error){toast('⚠ '+a.error.message);return;}
+  ITEMS=a.data||[];LOG=b.data||[];INSIGHTS=c.data||[];COMPS=d.data||[];CCONT=e.data||[];GOALS=g.data||{};OAI=(k&&k.data&&k.data.openai_key)||'';
+  $('#upd').textContent=new Date().toLocaleTimeString();
+  render();
+}
+const ready=k=>ITEMS.filter(i=>i.kind===k&&i.status==='READY');
+const find=c=>ITEMS.find(x=>x.code===c);
+const today=()=>new Date().toISOString().slice(0,10);
+/* ---------- EN/ES language toggle ---------- */
+let LANGV=JSON.parse(localStorage.getItem('langv')||'{}');
+const isES=c=>LANGV[c]==='es';
+const shown=(it,f)=>isES(it.code)&&it[f+'_es']?it[f+'_es']:it[f];
+async function toggleLang(code){
+  const it=find(code);
+  if(isES(code)){delete LANGV[code];}
+  else{
+    if(!(it.kind==='post'?it.body_es:it.script_es)){
+      const ok=await translateItem(it);
+      if(!ok)return;
+    }
+    LANGV[code]='es';
+  }
+  localStorage.setItem('langv',JSON.stringify(LANGV));
+  render();
+}
+async function translateItem(it){
+  try{
+    toast('Translating '+it.code+' to Spanish…',2500);
+    const T='Translate the following social media copy to natural Puerto Rican Spanish (boricua, conversational — never textbook Spanish). Keep the direct, high-energy voice, ALL line breaks, emojis, brand names, URLs and hashtags exactly as they are. Reply with ONLY the translation.';
+    const upd={};
+    if(it.kind==='post'){upd.body_es=await callAI(T+'\n\n'+it.body,1300);}
+    else{
+      upd.script_es=await callAI(T+'\n\n'+it.script,1600);
+      if(it.caption)upd.caption_es=await callAI(T+'\n\n'+it.caption,600);
+    }
+    const {error}=await db.from('content_items').update(upd).eq('code',it.code);
+    if(error)throw new Error(error.message);
+    Object.assign(it,upd);
+    toast(it.code+' now available in Spanish 🇵🇷');
+    return true;
+  }catch(e){if(e.message!=='no-key')toast('⚠ '+e.message,5000);return false;}
+}
+
+
+function goalCard(){
+  const g=GOALS||{};
+  const hasMoney=g.money_goal&&g.money_goal>0;
+  const pct=hasMoney?Math.min(100,Math.round((g.money_now||0)/g.money_goal*100)):0;
+  return `<div class="goalcard">
+    <div class="ns">🎯 ${esc(g.north_star||'Set your north star — tell the system what winning looks like.')}</div>
+    ${hasMoney?`<div class="goalbar"><i style="width:${pct}%"></i></div>
+    <div class="goalmeta"><span>$${Number(g.money_now||0).toLocaleString()} / $${Number(g.money_goal).toLocaleString()} monthly ${g.deadline?'· by '+esc(g.deadline):''}</span><span>${pct}%</span></div>`:''}
+    <div class="actions" style="margin-top:10px">
+      <button class="btn" onclick="openGoals()">🎯 Edit goals</button>
+      <button class="btn primary" id="coachBtn" onclick="coach()">🧠 AI growth plan</button>
+    </div></div>`;
+}
+
+function buildActions(){
+  const acts=[];
+  const h=new Date().getHours();
+  const postedToday=LOG.filter(r=>r.date_posted===today());
+  const textToday=postedToday.filter(r=>r.format==='text').length;
+  const reelToday=postedToday.filter(r=>r.format==='reel').length;
+  const rp=ready('post'),rr=ready('reel');
+  if(textToday<3&&rp.length){
+    const slotPref=h<11?['P1','P5']:(h<16?['P2','P3','P4']:['P2','P4','P1']);
+    const slotName=h<11?'Morning slot':(h<16?'Midday slot':'Evening slot');
+    const pick=rp.find(p=>slotPref.includes(p.pillar)&&!p.needs_personalization)||rp.find(p=>!p.needs_personalization)||rp[0];
+    acts.push({title:`Post to Facebook now (${3-textToday} left today)`,
+      why:`${slotName} · ${pick.code} · ${PILLARS[pick.pillar]} — copy, post, hit done.`,
+      html:`<div class="ptext" style="max-height:150px;overflow:auto">${esc(pick.body)}</div>
+        <div class="actions"><button class="btn" onclick="copyBody('${pick.code}')">📋 Copy</button>
+        <button class="btn green" onclick="markPosted('${pick.code}')">✅ Posted it</button>
+        <button class="btn ghost" onclick="tab('posts')">Pick different →</button></div>`});
+  }
+  if(reelToday===0&&rr.length){
+    const r=rr[0];
+    acts.push({title:'Record today&#39;s reel (60s+ = FB money)',
+      why:`${r.code} · ${PILLARS[r.pillar]} — teleprompter, one take. 60s+ monetizes on FB; shorter cuts are fine as IG tests.`,
+      html:`<div class="ptext" style="max-height:90px;overflow:auto;color:var(--dim)">${esc(r.script.split('\n').slice(0,3).join('\n'))}…</div>
+        <div class="actions"><button class="btn primary" onclick="tpOpen('${r.code}')">🎥 Teleprompter</button>
+        <button class="btn ghost" onclick="tab('reels')">All scripts →</button></div>`});
+  }
+  const newCC=CCONT.filter(c=>c.status==='new');
+  if(newCC.length)
+    acts.push({title:`Model ${newCC.length} competitor winner${newCC.length>1?'s':''}`,
+      why:'You logged winning content — turn their formula into your scripts.',
+      html:`<div class="actions"><button class="btn primary" onclick="tab('competitors')">🔍 Open competitors →</button></div>`});
+  if(rp.length<15||rr.length<4)
+    acts.push({title:'Refill the content queue',
+      why:`${rp.length} posts / ${rr.length} reels ready (minimums: 15 / 4).`,
+      html:`<div class="actions"><button class="btn primary" onclick="gen('post')" id="genPost">✨ Generate post</button>
+        <button class="btn primary" onclick="gen('reel')" id="genReel">✨ Generate reel</button>
+        <span class="chip">or let OpenClaw refill</span></div>`});
+  const stale=LOG.filter(r=>r.reach==null&&r.date_posted<today()).length;
+  if(stale>=5)
+    acts.push({title:`Add metrics for ${stale} posts`,
+      why:'The learning loop is starving — export Meta insights or tell OpenClaw the numbers.',
+      html:`<div class="actions"><button class="btn ghost" onclick="tab('log')">Open log →</button></div>`});
+  if(!acts.length)
+    acts.push({title:'All clear 🎉',why:'Queue full, posts out, nothing pending. Go shoot some B-roll.',html:''});
+  return acts.slice(0,4);
+}
+
+function viewToday(){
+  const day=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const rp=ready('post').length,rr=ready('reel').length;
+  const postedToday=LOG.filter(r=>r.date_posted===today()).length;
+  const wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  const week=LOG.filter(r=>(r.date_posted||'')>=wk).length;
+  const acts=buildActions();
+  return `<div class="hero"><h1>Let&#39;s move, Colby ⚡</h1><div class="sub">${day} · ${postedToday}/3 posted today · your next moves:</div></div>
+  ${goalCard()}
+  ${acts.map((a,i)=>`<div class="action-card"><div class="num">${i+1}</div><h3>${a.title}</h3><div class="why">${a.why}</div>${a.html}</div>`).join('')}
+  <div class="minibar">
+    <span class="chip ${rp<15?'low':''}"><b>${rp}</b> posts ready</span>
+    <span class="chip ${rr<4?'low':''}"><b>${rr}</b> reels ready</span>
+    <span class="chip"><b>${week}</b> posted this week</span>
+    <span class="chip"><b>${COMPS.length}</b> competitors tracked</span>
+  </div>
+  <div class="navgrid">
+    <div class="navtile" onclick="tab('posts')"><div class="t">📝 Posts</div><div class="d">FB text queue by pillar</div></div>
+    <div class="navtile" onclick="tab('reels')"><div class="t">🎬 Reels</div><div class="d">60s+ scripts + teleprompter</div></div>
+    <div class="navtile" onclick="tab('competitors')"><div class="t">🔍 Competitors</div><div class="d">Steal what works (ethically)</div></div>
+    <div class="navtile" onclick="tab('log')"><div class="t">📊 Log</div><div class="d">Everything you&#39;ve posted</div></div>
+    <div class="navtile" onclick="tab('insights')"><div class="t">🧠 Insights</div><div class="d">What the data taught us</div></div>
+  </div>`;
+}
+
+function tab(t){TAB=t;FILTER='all';document.querySelectorAll('#mainnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render();window.scrollTo(0,0);}
+function setFilter(f){FILTER=f;render();}
+function filterBar(){
+  return `<div class="filters">${['all','P1','P2','P3','P4','P5'].map(f=>
+    `<span class="fchip ${FILTER===f?'on':''}" onclick="setFilter('${f}')">${f==='all'?'All':f+' · '+PILLARS[f]}</span>`).join('')}</div>`;
+}
+function render(){
+  const v=$('#view');
+  if(TAB==='today')v.innerHTML=viewToday();
+  else if(TAB==='posts'||TAB==='reels'){
+    const kind=TAB==='posts'?'post':'reel';
+    let rd=ITEMS.filter(i=>i.kind===kind&&i.status==='READY');
+    let done=ITEMS.filter(i=>i.kind===kind&&i.status!=='READY');
+    if(FILTER!=='all'){rd=rd.filter(i=>i.pillar===FILTER);done=done.filter(i=>i.pillar===FILTER);}
+    const card=kind==='post'?cardPost:cardReel;
+    v.innerHTML=`<div class="actions" style="margin-bottom:12px">
+      <select id="genPillar" style="width:auto">${Object.keys(PILLARS).map(p=>`<option value="${p}" ${p==='P2'?'selected':''}>${p} · ${PILLARS[p]}</option>`).join('')}</select>
+      <button class="btn primary" id="gen${kind==='post'?'Post':'Reel'}" onclick="gen('${kind}')">✨ Generate ${kind}</button></div>`
+      +filterBar()
+      +(rd.map(card).join('')||'<div class="empty">Nothing here — generate or let OpenClaw refill.</div>')
+      +(done.length?`<details><summary>${done.length} posted / archived</summary>${done.map(card).join('')}</details>`:'');
+  }
+  else if(TAB==='competitors')v.innerHTML=viewCompetitors();
+  else if(TAB==='log'){
+    v.innerHTML=LOG.length?`<div class="card"><table><tr><th>ID</th><th>Date</th><th>Pillar</th><th>Format</th><th>Hook</th><th>Reach</th><th>Comments</th></tr>${
+      LOG.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.date_posted||'')}</td><td>${esc(r.pillar||'')}</td><td>${esc(r.format||'')}</td><td>${esc((r.hook_first_line||'').slice(0,55))}</td><td>${r.reach??'—'}</td><td>${r.comments??'—'}</td></tr>`).join('')
+    }</table><p style="color:var(--dim);font-size:12px;margin-top:8px">Metrics fill in during weekly review (Meta export → OpenClaw).</p></div>`
+    :'<div class="empty">Nothing logged yet.</div>';
+  }
+  else{
+    v.innerHTML=INSIGHTS.length?INSIGHTS.map(i=>`<div class="card"><div class="chead"><span class="badge">${esc(i.kind)}</span><span class="badge">${esc(i.entry_date)}</span></div><div class="ptext" style="margin:0">${esc(i.content)}</div></div>`).join(''):'<div class="empty">No insights yet.</div>';
+  }
+}
+function cardPost(p){
+  return `<div class="card ${p.status==='READY'?'':'posted'}">
+    <div class="chead"><span class="cid">${p.code} <span class="badge ${p.pillar}">${p.pillar} · ${esc(PILLARS[p.pillar]||'')}</span>
+    ${p.needs_personalization?'<span class="badge pers">fill [brackets]</span>':''}
+    ${p.modeled_on?'<span class="badge">🔍 modeled</span>':''}</span>
+    <span class="badge">${esc(p.status)}</span></div>
+    <div class="ptext">${esc(shown(p,'body'))}</div>
+    <div class="sec">Post to</div><div style="margin-bottom:10px">${(ROUTING[p.pillar]||[]).map(a=>`<span class="badge acct">${a}</span>`).join(' ')}</div>
+    <div class="actions"><button class="btn" onclick="copyBody('${p.code}')">📋 Copy</button>
+    <button class="btn" onclick="toggleLang('${p.code}')">${isES(p.code)?'🌐 EN':'🌐 ES'}</button>
+    ${p.status==='READY'?`<button class="btn green" onclick="markPosted('${p.code}')">✅ Posted</button>`:''}</div></div>`;
+}
+function cardReel(r){
+  const words=(r.script||'').split(/\s+/).length;
+  const secs=Math.round(words/2.6);
+  return `<div class="card ${r.status==='READY'?'':'posted'}">
+    <div class="chead"><span class="cid">${r.code} <span class="badge ${r.pillar}">${r.pillar} · ${esc(PILLARS[r.pillar]||'')}</span>
+    <span class="badge ${secs>=60?'P2':'acct'}">~${secs}s ${secs>=60?'✓ FB monetizable':'· IG test length'}</span>
+    ${r.modeled_on?'<span class="badge">🔍 modeled</span>':''}</span><span class="badge">${esc(r.status)}</span></div>
+    <div class="sec">Post to</div><div style="margin-bottom:8px">${esc(r.post_to)||(ROUTING[r.pillar]||[]).map(a=>`<span class="badge acct">${a}</span>`).join(' ')}</div>
+    <div class="sec">Script</div><div class="ptext">${esc(shown(r,'script'))}</div>
+    <details><summary>🎬 B-roll shot list</summary><div class="ptext">${esc(r.broll)}</div></details>
+    <details><summary>✍️ Caption</summary><div class="ptext">${esc(shown(r,'caption'))}</div></details>
+    <div class="actions"><button class="btn primary" onclick="tpOpen('${r.code}')">🎥 Teleprompter</button>
+    <button class="btn" onclick="copyCaption('${r.code}')">📋 Caption</button>
+    <button class="btn" onclick="toggleLang('${r.code}')">${isES(r.code)?'🌐 EN':'🌐 ES'}</button>
+    ${r.status==='READY'?`<button class="btn green" onclick="markPosted('${r.code}')">✅ Posted</button>`:''}</div></div>`;
+}
+
+function viewCompetitors(){
+  const nicheBadge={'pr-discovery':'P2','ai-business':'P4','personal-brand':'P5'};
+  return `<div class="actions" style="margin-bottom:14px">
+    <button class="btn primary" onclick="$('#compModal').style.display='flex'">+ Add competitor</button></div>
+  ${COMPS.length?COMPS.map(c=>{
+    const cont=CCONT.filter(x=>x.competitor_id===c.id);
+    return `<div class="card"><div class="chead">
+      <span class="cid">${esc(c.name)} <span class="badge ${nicheBadge[c.niche]||''}">${esc(c.niche||'')}</span>
+      <span class="badge acct">${esc(c.handle||'')} · ${esc(c.platform||'')}</span></span>
+      ${c.url?`<a href="${esc(c.url)}" target="_blank" class="badge" style="text-decoration:none">open ↗</a>`:''}</div>
+      ${c.notes?`<div style="color:var(--dim);font-size:12.5px;margin-bottom:10px">${esc(c.notes)}</div>`:''}
+      <div class="actions" style="margin-bottom:${cont.length?'12px':'0'}">
+        <button class="btn" onclick="curComp='${c.id}';$('#ccModal').style.display='flex'">+ Log winning content</button></div>
+      ${cont.map(cardCompContent).join('')}</div>`;
+  }).join(''):'<div class="empty">Track the accounts winning in your niches. Add one, log their best content, and the AI writes your version.</div>'}`;
+}
+function cardCompContent(cc){
+  const stats=[cc.views&&`${Number(cc.views).toLocaleString()} views`,cc.likes&&`${Number(cc.likes).toLocaleString()} likes`,cc.comments&&`${cc.comments} comments`].filter(Boolean).join(' · ');
+  return `<div class="card" style="background:rgba(255,255,255,.03)">
+    <div class="chead"><span class="cid">${esc(cc.format)} · <span class="badge ${cc.status==='new'?'pers':''}">${esc(cc.status)}</span></span>
+    ${cc.url?`<a href="${esc(cc.url)}" target="_blank" class="badge" style="text-decoration:none">view ↗</a>`:''}</div>
+    ${cc.hook?`<div class="sec">Their hook</div><div class="ptext" style="margin-bottom:6px">"${esc(cc.hook)}"</div>`:''}
+    ${cc.summary?`<div class="sec">What it is</div><div class="ptext" style="margin-bottom:6px;color:var(--dim)">${esc(cc.summary)}</div>`:''}
+    ${stats?`<div class="sec">Numbers</div><div style="font-size:13px;margin-bottom:6px">${stats}</div>`:''}
+    ${cc.why_it_won?`<div class="sec">Why it won</div><div class="ptext" style="color:var(--dim)">${esc(cc.why_it_won)}</div>`:''}
+    <div class="actions">
+      <button class="btn primary" onclick="modelFrom('${cc.id}','reel')">✨ My reel version</button>
+      <button class="btn primary" onclick="modelFrom('${cc.id}','post')">✨ My post version</button>
+    </div></div>`;
+}
+async function addCompetitor(){
+  const {error}=await db.from('competitors').insert({name:$('#cmName').value.trim(),handle:$('#cmHandle').value.trim(),
+    platform:$('#cmPlatform').value,url:$('#cmUrl').value.trim(),niche:$('#cmNiche').value,notes:$('#cmNotes').value.trim()});
+  if(error)return toast('⚠ '+error.message);
+  closeModal('compModal');toast('Competitor added ✔');load();
+}
+async function addCompContent(){
+  const {error}=await db.from('competitor_content').insert({competitor_id:curComp,url:$('#ccUrl').value.trim(),
+    format:$('#ccFormat').value,hook:$('#ccHook').value.trim(),summary:$('#ccSummary').value.trim(),
+    views:+$('#ccViews').value||null,likes:+$('#ccLikes').value||null,comments:+$('#ccComments').value||null,
+    why_it_won:$('#ccWhy').value.trim()||null});
+  if(error)return toast('⚠ '+error.message);
+  closeModal('ccModal');toast('Logged ✔ — hit ✨ to model it');load();
+}
+
+async function copyBody(c){await navigator.clipboard.writeText(shown(find(c),'body'));toast('Copied '+c+(isES(c)?' (ES)':'')+' ✔');}
+async function copyCaption(c){await navigator.clipboard.writeText(shown(find(c),'caption'));toast('Copied caption'+(isES(c)?' (ES)':'')+' ✔');}
+async function markPosted(code){
+  const item=find(code);const now=new Date();
+  const {error}=await db.from('content_items').update({status:'POSTED',posted_at:now.toISOString()}).eq('code',code);
+  if(error)return toast('⚠ '+error.message);
+  const body=(item.body||'')+(item.caption||'');
+  await db.from('post_log').insert({code,date_posted:now.toISOString().slice(0,10),time_posted:now.toTimeString().slice(0,5),
+    platform:item.kind==='post'?'facebook':'facebook+instagram',account:'colbyfifer',
+    format:item.kind==='post'?'text':'reel',pillar:item.pillar,
+    hook_first_line:((item.body||item.script||'').trim().split('\n')[0]||'').slice(0,120),
+    link_included:(/spotlightpuertorico\.com|skool\.com/.test(body))?'yes':'no'});
+  toast(code+' logged 🎉');load();
+}
+
+/* ---------- goals ---------- */
+function openGoals(){
+  const g=GOALS||{};
+  $('#gNorth').value=g.north_star||'';$('#gGoal').value=g.money_goal||'';
+  $('#gNow').value=g.money_now||'';$('#gDeadline').value=g.deadline||'';
+  $('#gFocus').value=g.focus_notes||'';
+  $('#goalsModal').style.display='flex';
+}
+async function saveGoals(){
+  const row={id:1,north_star:$('#gNorth').value.trim(),money_goal:+$('#gGoal').value||null,
+    money_now:+$('#gNow').value||0,deadline:$('#gDeadline').value||null,
+    focus_notes:$('#gFocus').value.trim(),updated_at:new Date().toISOString()};
+  const {error}=await db.from('goals').upsert(row);
+  if(error)return toast('⚠ '+error.message);
+  closeModal('goalsModal');toast('Goals saved 🎯 — the AI steers by these now');load();
+}
+
+/* ---------- AI ---------- */
+async function callAI(prompt,maxTokens=1200){
+  const key=getKey();
+  if(!key){toast('No OpenAI key in ⚙️ — OpenClaw handles generation via Codex, or add a key for instant results.',6000);throw new Error('no-key');}
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:'gpt-4o-mini',max_tokens:maxTokens,messages:[{role:'user',content:prompt}]})});
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  return d.choices[0].message.content.trim();
+}
+function nextCode(kind){
+  const pre=kind==='post'?'FB':'REEL';
+  const n=Math.max(0,...ITEMS.filter(i=>i.kind===kind).map(i=>parseInt(i.code.split('-')[1]||0)));
+  return `${pre}-${String(n+1).padStart(3,'0')}`;
+}
+function goalsBlock(){
+  const g=GOALS||{};
+  return `GOALS (steer everything toward these):
+North star: ${g.north_star||'not set'}
+Money: $${g.money_now||0}/mo now → $${g.money_goal||'?'}/mo goal ${g.deadline?'by '+g.deadline:''}
+Focus rules: ${g.focus_notes||'none'}`;
+}
+function aiContext(){
+  const recent=LOG.slice(0,25).map(r=>`${r.pillar}: ${r.hook_first_line}`).join('\n');
+  const ins=INSIGHTS.map(i=>`[${i.kind}] ${i.content}`).join('\n');
+  return `${VOICE}\n\n${goalsBlock()}\n\nLEARNINGS:\n${ins}\n\nRECENTLY POSTED (don't repeat topics):\n${recent||'(none)'}`;
+}
+function parseReel(out){
+  const g=(n,x)=>{const m=out.match(new RegExp(n+':\\s*([\\s\\S]*?)(?='+x+':|$)'));return m?m[1].trim():'';};
+  return {post_to:g('POST_TO','SCRIPT'),script:g('SCRIPT','B-ROLL'),broll:g('B-ROLL','CAPTION'),caption:g('CAPTION','$NEVER')};
+}
+const REEL_FMT='Reply EXACTLY:\nPOST_TO: <accounts>\nSCRIPT:\n<teleprompter script, short lines. Cold hook line 1, re-hook near the midpoint on longer scripts, CTA at end. LENGTH STRATEGY: default 60-90s (170-230 words) because Facebook needs 60s+ to monetize; if the task says IG TEST write 15-40s (45-110 words) instead — we test lengths and optimize from data.>\nB-ROLL:\n<timed list using BR-xx IDs>\nCAPTION:\n<caption + hashtags>';
+
+async function gen(kind){
+  const pillar=$('#genPillar')?$('#genPillar').value:'P2';
+  const btn=$(kind==='post'?'#genPost':'#genReel');
+  if(btn){btn.disabled=true;btn.textContent='✨ Writing…';}
+  try{
+    const prompt=kind==='post'
+      ?`${aiContext()}\n\nWrite ONE new Facebook text post for pillar ${pillar} (${PILLARS[pillar]}). Fresh angle. Use [brackets] for unknown personal details. Reply with ONLY the post text.`
+      :`${aiContext()}\n\n${BROLL_IDS}\n\nWrite ONE new reel script for pillar ${pillar} (${PILLARS[pillar]}). ${REEL_FMT}`;
+    const out=await callAI(prompt,1600);
+    const code=nextCode(kind);
+    let row={code,kind,pillar,source:'dashboard-ai'};
+    if(kind==='post'){row.body=out;row.needs_personalization=out.includes('[');}
+    else{Object.assign(row,parseReel(out));if(!row.script)throw new Error('Bad AI format — try again');}
+    const {error}=await db.from('content_items').insert(row);
+    if(error)throw new Error(error.message);
+    toast('Added '+code+' ✨');
+  }catch(e){if(e.message!=='no-key')toast('⚠ '+e.message,6000);}
+  if(btn){btn.disabled=false;btn.textContent='✨ Generate '+kind;}
+  load();
+}
+
+async function modelFrom(ccId,kind){
+  const cc=CCONT.find(x=>x.id===ccId);
+  const comp=COMPS.find(c=>c.id===cc.competitor_id)||{};
+  const pillar=comp.niche==='ai-business'?'P4':(comp.niche==='personal-brand'?'P5':'P2');
+  try{
+    const brief=`COMPETITOR WINNING CONTENT (from ${comp.name||'a competitor'} ${comp.handle||''}):
+Format: ${cc.format} · Stats: ${cc.views||'?'} views, ${cc.likes||'?'} likes, ${cc.comments||'?'} comments
+Their hook: "${cc.hook||''}"
+What it is: ${cc.summary||''}
+Why it won (analysis): ${cc.why_it_won||'(analyze it yourself from the hook/summary/stats)'}`;
+    const prompt=kind==='reel'
+      ?`${aiContext()}\n\n${BROLL_IDS}\n\n${brief}\n\nTASK: First, in one line, identify the psychological mechanism that made this win (curiosity gap, controversy, relatability, list format, etc.). Then write MY version: same underlying mechanism and structure, but 100% original wording, adapted to pillar ${pillar} (${PILLARS[pillar]}) and my brands. NEVER copy their words. ${REEL_FMT}\nAdd the mechanism line at the very top prefixed MECHANISM:`
+      :`${aiContext()}\n\n${brief}\n\nTASK: Identify the psychological mechanism that made this win, then write MY Facebook text post using the same mechanism/structure with 100% original wording, adapted to pillar ${pillar} (${PILLARS[pillar]}) and my brands. Reply with MECHANISM: <one line>\nthen the post text only.`;
+    const out=await callAI(prompt,1700);
+    const mech=(out.match(/MECHANISM:\s*(.+)/)||[])[1]||'';
+    const rest=out.replace(/MECHANISM:.*\n?/,'').trim();
+    const code=nextCode(kind==='reel'?'reel':'post');
+    let row={code,kind:kind==='reel'?'reel':'post',pillar,source:'competitor-model',modeled_on:ccId};
+    if(kind==='reel'){Object.assign(row,parseReel(rest));if(!row.script)throw new Error('Bad AI format — try again');}
+    else{row.body=rest;row.needs_personalization=rest.includes('[');}
+    const {error}=await db.from('content_items').insert(row);
+    if(error)throw new Error(error.message);
+    await db.from('competitor_content').update({status:'modeled',why_it_won:cc.why_it_won||mech||null}).eq('id',ccId);
+    toast(`Added ${code} ✨ modeled on ${comp.name||'competitor'}`,6000);
+  }catch(e){if(e.message!=='no-key')toast('⚠ '+e.message,6000);}
+  load();
+}
+
+/* ---------- AI coach ---------- */
+async function coach(){
+  $('#coachModal').style.display='flex';
+  $('#coachOut').textContent='Analyzing your goals, queue, and post history…';
+  $('#coachSave').style.display='none';
+  try{
+    const withMetrics=LOG.filter(r=>r.reach!=null);
+    const top=withMetrics.slice().sort((a,b)=>b.reach-a.reach).slice(0,5).map(r=>`${r.pillar} ${r.format} "${r.hook_first_line}" reach ${r.reach} comments ${r.comments||0}`).join('\n');
+    const bottom=withMetrics.slice().sort((a,b)=>a.reach-b.reach).slice(0,5).map(r=>`${r.pillar} ${r.format} "${r.hook_first_line}" reach ${r.reach}`).join('\n');
+    const state=`CURRENT STATE:
+- Ready queue: ${ready('post').length} posts, ${ready('reel').length} reels
+- Posted last 7 days: ${LOG.filter(r=>(r.date_posted||'')>=new Date(Date.now()-7*864e5).toISOString().slice(0,10)).length} (target 21 posts + 5 reels)
+- Posts with metrics logged: ${withMetrics.length} of ${LOG.length}
+- Competitors tracked: ${COMPS.length}, unmodeled winners: ${CCONT.filter(c=>c.status==='new').length}
+TOP PERFORMERS:\n${top||'(no metrics yet)'}
+BOTTOM PERFORMERS:\n${bottom||'(no metrics yet)'}`;
+    const out=await callAI(`${aiContext()}\n\n${state}\n\nTASK: You are Colby's growth strategist. His job should ONLY be: record, edit, post. Give a prioritized plan — the top 5 highest-leverage moves for the next 7 days to grow reach and hit the money goal. Be brutally specific to THIS data (pillars, hooks, timing, queue gaps, competitor moves). If metrics are missing, say exactly what to log. No fluff, no generic advice. Format: numbered list, one bold action line each + 1-2 sentences of why/how.`,1500);
+    lastCoach=out;
+    $('#coachOut').textContent=out;
+    $('#coachSave').style.display='block';
+  }catch(e){
+    $('#coachOut').textContent=e.message==='no-key'
+      ?'⚙️ Add an OpenAI key in Settings to use the in-browser coach — or ask OpenClaw for a growth plan (it has the same data + this playbook).'
+      :'⚠ '+e.message;
+  }
+}
+async function saveCoach(){
+  if(!lastCoach)return;
+  const {error}=await db.from('insights').insert({kind:'note',content:'AI GROWTH PLAN ('+today()+'):\n'+lastCoach});
+  toast(error?'⚠ '+error.message:'Plan saved to Insights ✔');
+}
+
+function openSettings(){$('#oaiKey').value=getKey()||'';$('#settings').style.display='flex';}
+async function saveKey(){
+  const v=$('#oaiKey').value.trim();
+  localStorage.setItem('oai_key',v);
+  const {error}=await db.from('app_settings').upsert({id:1,openai_key:v||null,updated_at:new Date().toISOString()});
+  if(error)return toast('⚠ Saved to this browser only: '+error.message,5000);
+  OAI=v;toast(v?'Key saved to your account ✔ — now works on every device':'Key removed from your account');
+}
+
+function tpOpen(code){
+  $('#tpText').textContent=shown(find(code),'script');
+  tpPos=0;tpLast=0;$('#tpText').style.transform='translateY(0)';
+  $('#tp').style.display='flex';tpRun=false;
+}
+function tpClose(){$('#tp').style.display='none';tpRun=false;cancelAnimationFrame(tpRAF);}
+function tpPlay(){tpRun=!tpRun;tpLast=0;if(tpRun)tpRAF=requestAnimationFrame(tpStep);}
+function tpStep(ts){
+  if(!tpRun)return;
+  if(tpLast){tpPos+=(+$('#tpSpeed').value)*((ts-tpLast)/1000);$('#tpText').style.transform=`translateY(${-tpPos}px)`;}
+  tpLast=ts;tpRAF=requestAnimationFrame(tpStep);
+}
+document.addEventListener('keydown',e=>{
+  if($('#tp').style.display==='flex'){
+    if(e.code==='Space'){e.preventDefault();tpPlay();}
+    if(e.code==='Escape')tpClose();
+  }
+});
+
+
+/* ---------- Voice coach (orb) ---------- */
+let VA={msgs:[],rec:null,chunks:[],state:'idle',speak:JSON.parse(localStorage.getItem('va_speak')||'true'),img:null};
+function orbState(st){VA.state=st;const o=$('#orb');if(!o)return;o.className='orb '+(st==='idle'?'':st);
+  $('#orbHint').textContent={idle:'tap to talk',listening:'listening… tap when done',thinking:'thinking…',speaking:'speaking… tap to stop'}[st]||'tap to talk';}
+function openVA(){$('#vaModal').style.display='flex';$('#vaSpeakBtn').textContent=VA.speak?'🔊 voice on':'🔇 voice off';renderVA();orbState(VA.state);}
+async function orbTap(){
+  if(VA.state==='listening'){VA.rec.stop();return;}
+  if(VA.state==='speaking'){speechSynthesis.cancel();orbState('idle');return;}
+  if(VA.state!=='idle')return;
+  const key=getKey();
+  if(!key)return toast('Add your OpenAI key in ⚙️ first — the voice coach runs on Whisper + gpt-4o-mini (~pennies).',6000);
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    VA.chunks=[];VA.rec=new MediaRecorder(stream);
+    VA.rec.ondataavailable=e=>{if(e.data.size)VA.chunks.push(e.data);};
+    VA.rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());await vaTranscribe();};
+    VA.rec.start();orbState('listening');
+  }catch(e){toast('⚠ Microphone blocked: '+e.message,5000);}
+}
+async function vaTranscribe(){
+  orbState('thinking');
+  try{
+    const key=getKey();
+    const blob=new Blob(VA.chunks,{type:VA.rec.mimeType||'audio/webm'});
+    const fd=new FormData();
+    fd.append('file',blob,'audio.webm');fd.append('model','whisper-1');
+    const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+    const d=await r.json();
+    if(d.error)throw new Error(d.error.message);
+    if(!(d.text||'').trim())throw new Error('Heard nothing — try again closer to the mic');
+    await vaSend(d.text.trim());
+  }catch(e){toast('⚠ '+e.message,5000);orbState('idle');}
+}
+async function vaSend(text){
+  const key=getKey();
+  if(!key)return toast('Add your OpenAI key in ⚙️ first.',5000);
+  const content=VA.img?[{type:'text',text:text},{type:'image_url',image_url:{url:VA.img}}]:text;
+  VA.msgs.push({role:'user',content:content});
+  VA.img=null;$('#vaImgPreview').style.display='none';
+  renderVA();orbState('thinking');
+  try{
+    const sys=`You are Colby's on-the-go growth coach inside Growth OS, talking with him by voice on his phone. ${VOICE}\n\n${goalsBlock()}\n\n${BROLL_IDS}\n\nBEHAVIOR: Be conversational and BRIEF — replies may be read aloud. When Colby sends a photo, it shows where he is RIGHT NOW: use what you actually see (place, food, vibe, people) to pitch reel ideas he can film on the spot. When he wants the final script, output it in EXACTLY this format so the app can queue it:\nPOST_TO: <accounts>\nSCRIPT:\n<teleprompter script — default 60-90s/170-230 words for FB monetization, shorter only if he asks for an IG test>\nB-ROLL:\n<timed shots he can grab where he is + BR-xx IDs>\nCAPTION:\n<caption + hashtags>\nOtherwise just talk normally. Never copy competitors' wording.`;
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+      body:JSON.stringify({model:'gpt-4o-mini',max_tokens:1700,messages:[{role:'system',content:sys},...VA.msgs.slice(-12)]})});
+    const d=await r.json();
+    if(d.error)throw new Error(d.error.message);
+    const out=d.choices[0].message.content.trim();
+    VA.msgs.push({role:'assistant',content:out});
+    renderVA();
+    if(VA.speak){
+      const spoken=/SCRIPT:/.test(out)?'Your script is ready — review it and hit add to queue.':out.slice(0,600);
+      const u=new SpeechSynthesisUtterance(spoken);
+      u.onend=()=>orbState('idle');u.onerror=()=>orbState('idle');
+      speechSynthesis.cancel();speechSynthesis.speak(u);orbState('speaking');
+    }else orbState('idle');
+  }catch(e){toast('⚠ '+e.message,6000);orbState('idle');}
+}
+function vaText_(m){return typeof m.content==='string'?m.content:m.content.filter(c=>c.type==='text').map(c=>c.text).join(' ')+' 📷';}
+function renderVA(){
+  const box=$('#vaMsgs');if(!box)return;
+  box.innerHTML=VA.msgs.map((m,i)=>{
+    const txt=vaText_(m);
+    const isScript=m.role==='assistant'&&/SCRIPT:/.test(txt);
+    return `<div class="vamsg ${m.role}">${esc(txt)}${isScript?`<div style="margin-top:8px"><button class="btn green" onclick="vaAddScript(${i})">➕ Add to reel queue</button></div>`:''}</div>`;
+  }).join('')||'<div class="empty">Tap the orb and talk — or type. Send a 📷 of where you are and ask for a reel you can film on the spot.</div>';
+  box.scrollTop=box.scrollHeight;
+}
+async function vaAddScript(i){
+  const parsed=parseReel(vaText_(VA.msgs[i]));
+  if(!parsed.script)return toast('Could not parse that script — ask the coach to resend it in queue format');
+  const code=nextCode('reel');
+  const {error}=await db.from('content_items').insert({code,kind:'reel',pillar:'P2',source:'voice-coach',post_to:parsed.post_to,script:parsed.script,broll:parsed.broll,caption:parsed.caption});
+  toast(error?'⚠ '+error.message:code+' added to your reel queue 🎬');
+  load();
+}
+function vaPhoto(e){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{const img=new Image();img.onload=()=>{
+    const c=document.createElement('canvas');const sc=Math.min(1,1024/Math.max(img.width,img.height));
+    c.width=img.width*sc;c.height=img.height*sc;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    VA.img=c.toDataURL('image/jpeg',.8);
+    const p=$('#vaImgPreview');p.src=VA.img;p.style.display='block';
+    toast('📷 attached — now tell the coach what you want');
+  };img.src=rd.result;};
+  rd.readAsDataURL(f);e.target.value='';
+}
+function vaType(){const t=$('#vaText').value.trim();if(t){$('#vaText').value='';vaSend(t);}}
+function vaToggleSpeak(){VA.speak=!VA.speak;localStorage.setItem('va_speak',JSON.stringify(VA.speak));
+  $('#vaSpeakBtn').textContent=VA.speak?'🔊 voice on':'🔇 voice off';if(!VA.speak)speechSynthesis.cancel();}
+
+setInterval(()=>{if($('#login').style.display==='none')load();},30000);
+</script>
+</body>
+</html>
